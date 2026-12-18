@@ -16,6 +16,7 @@ test('publishes the five full articles, sources and figures with working local l
   const out = mkdtempSync(join(tmpdir(), 'forma-notes-test-'));
   try {
     buildSite({root, out, articles});
+    assert.match(readFileSync(join(out, 'assets/site.css'), 'utf8'), /@view-transition\s*\{\s*navigation:\s*auto\s*;?\s*\}/, 'Receiving pages must opt into the main site cross-document transition');
     const home = parseHTML(readFileSync(join(out, 'index.html'), 'utf8')).document;
     assert.equal(home.querySelectorAll('.entry').length, 5);
     for (const article of articles) {
