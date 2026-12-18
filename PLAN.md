@@ -10,9 +10,9 @@
 
 ## Tasks
 
-- [ ] Add regression tests for Markdown parsing, fenced headings, duplicate headings, references, figures and manifest validation.
-- [ ] Build static catalog and article pages from the exact five sources; produce working links, figures and Markdown downloads.
-- [ ] Test full output and responsive interaction using Chromium where available.
-- [ ] Add explicit links to the actual 3D studio and scroll-site source, respecting existing navigation and build rules.
-- [ ] Build and test the existing portfolio; independently deploy Notes via Pages, then deploy portfolio through its official generated artifact workflow using an isolated cache.
-- [ ] Verify online content, links and preservation of old paths; document maintenance and known limitations.
+- [x] Add regression tests for Markdown parsing, fenced headings, duplicate headings, references, figures and manifest validation.
+- [x] Build static catalog and article pages from the exact five sources; produce working links, figures and Markdown downloads.
+- [x] Test full output and responsive interaction using Chromium where available.
+- [x] Add explicit links to the actual 3D studio and scroll-site source, respecting existing navigation and build rules.
+- [x] Build and test the existing portfolio; independently deploy Notes via Pages, then deploy portfolio through its official generated artifact workflow using an isolated cache.
+- [x] Verify online content, links and preservation of old paths; document maintenance and known limitations.
