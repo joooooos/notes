@@ -26,22 +26,6 @@ if (contents) {
   });
 }
 
-for (const comparison of document.querySelectorAll('.cover-comparison')) {
-  const frames = [...comparison.querySelectorAll('[data-frame]')];
-  const controls = comparison.querySelector('.cover-switch');
-  const buttons = [...controls.querySelectorAll('button')];
-  function select(index) {
-    frames.forEach((frame, i) => { frame.hidden = i !== index; });
-    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-  }
-  select(Number(comparison.dataset.selected));
-  controls.hidden = false;
-  controls.addEventListener('click', event => {
-    const button = event.target.closest('button[data-view]');
-    if (button) select(Number(button.dataset.view));
-  });
-}
-
 const sections = [...document.querySelectorAll('.chapter h2')];
 const links = [...document.querySelectorAll('#contents a[href^="#section-"]')];
 const progress = document.querySelector('#progress');

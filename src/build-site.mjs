@@ -3,7 +3,7 @@ import {join, dirname, resolve, relative, isAbsolute} from 'node:path';
 import {splitArticle, validateManifest} from './content.mjs';
 import {renderContent} from './render-content.mjs';
 import {homePage, articlePage, escape, page} from './templates.mjs';
-import {site, comparisons} from './site.mjs';
+import {site} from './site.mjs';
 
 export function buildSite({root, out, articles}) {
   root = resolve(root);
@@ -25,11 +25,6 @@ export function buildSite({root, out, articles}) {
     const sections = article.sections.map(s => `<section class="chapter"><h2 id="${s.id}">${escape(s.title)}</h2>${s.html}</section>`).join('\n');
     return [article.slug, renderContent(`<div class="lead">${article.lead}</div>${sections}`, root)];
   }));
-  for (const article of items) {
-    for (const frame of comparisons[article.slug]?.frames ?? []) {
-      if (!existsSync(join(root, 'assets/figures', frame.file))) throw new Error(`Missing cover image: ${frame.file}`);
-    }
-  }
   rmSync(out, {recursive:true, force:true});
   mkdirSync(out, {recursive:true});
   cpSync(join(root, 'assets'), join(out, 'assets'), {recursive:true, filter:file=>!file.endsWith('.DS_Store')});

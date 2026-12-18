@@ -1,4 +1,4 @@
-import {site, series, comparisons} from './site.mjs';
+import {site, series} from './site.mjs';
 
 export const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -40,20 +40,12 @@ export function homePage(items) {
   return page({title:'手记', description:'郭江硕关于 AI 产品、工程与画面的文章。', content:`<main id="main" class="home"><section class="home-hero"><div class="eyebrow">FORMA / NOTES &nbsp; · &nbsp; 郭江硕</div><h1>手记<span>Notes<span class="dot">.</span></span></h1><p>关于 AI 产品、工程与画面的思考。<br>把值得反复翻阅的经验，留在这里。</p><nav class="index-meta" aria-label="文章系列">${items.length} 篇文章 <span>/</span> <a href="#engineering">工程手记</a><span>·</span><a href="#visual">影像手记</a></nav></section><div class="shelf">${shelves}</div></main>`});
 }
 
-function coverComparison(slug) {
-  const comparison = comparisons[slug];
-  if (!comparison) return '';
-  const frames = comparison.frames.map((f,i) => `<figure data-frame="${i}"><img src="../assets/figures/${f.file}" alt="${escape(f.caption)}" width="1200" height="${slug==='after-hours'?'600':'570'}" ${i===comparison.selected?'fetchpriority="high"':'loading="lazy"'}><figcaption>${String(i+1).padStart(2,'0')} / ${escape(f.caption)}</figcaption></figure>`).join('\n');
-  const buttons = comparison.frames.map((f,i) => `<button type="button" data-view="${i}" aria-pressed="${i===comparison.selected}">${String(i+1).padStart(2,'0')} ${escape(f.label)}</button>`).join('');
-  return `<section class="cover-comparison" aria-label="画面对照" data-selected="${comparison.selected}">${frames}<div class="cover-switch" role="group" aria-label="切换对照画面" hidden>${buttons}</div></section>`;
-}
-
 export function articlePage(article, items, contentHtml) {
   const meta = series[article.series];
   const siblings = items.filter(a => a.series===article.series);
   const index = siblings.indexOf(article);
   const toc = article.sections.map((s,i) => `<a href="#${s.id}"><span>${String(i+1).padStart(2,'0')}</span>${escape(s.title)}</a>`).join('\n');
   const adjacent = [[siblings[index-1],'上一篇'],[siblings[index+1],'下一篇']].filter(([a])=>a).map(([a,label])=>`<a href="../${a.slug}/"><small>${label}</small>${escape(a.title)}</a>`).join('');
-  const content = `<main id="main" class="reader"><div class="article-hero"><a class="back" href="../index.html#${meta.anchor}">← ${meta.label}</a><div class="eyebrow">${meta.english} / ${String(index+1).padStart(2,'0')}</div><h1>${escape(article.title)}</h1><p>${escape(article.description)}</p><div class="article-meta">约 ${article.minutes} 分钟阅读 <span>·</span> <a href="../${article.file}" download>下载 Markdown ↓</a></div></div>${coverComparison(article.slug)}<div class="reading-layout"><details id="contents" open><summary>文章目录 <span>CONTENTS</span></summary><nav aria-label="文章目录">${toc}<a class="to-top" href="#top">↑ 回到顶部</a></nav></details><article class="article"><div class="article-content">${contentHtml}</div><nav class="related" aria-label="同系列文章">${adjacent}</nav></article></div></main>`;
+  const content = `<main id="main" class="reader"><div class="article-hero"><a class="back" href="../index.html#${meta.anchor}">← ${meta.label}</a><div class="eyebrow">${meta.english} / ${String(index+1).padStart(2,'0')}</div><h1>${escape(article.title)}</h1><p>${escape(article.description)}</p><div class="article-meta">约 ${article.minutes} 分钟阅读 <span>·</span> <a href="../${article.file}" download>下载 Markdown ↓</a></div></div><div class="reading-layout"><details id="contents" open><summary>文章目录 <span>CONTENTS</span></summary><nav aria-label="文章目录">${toc}<a class="to-top" href="#top">↑ 回到顶部</a></nav></details><article class="article"><div class="article-content">${contentHtml}</div><nav class="related" aria-label="同系列文章">${adjacent}</nav></article></div></main>`;
   return page({title:article.title,description:article.description,path:`${article.slug}/`,content,depth:'../'});
 }

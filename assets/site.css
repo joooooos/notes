@@ -10,19 +10,10 @@
 .citation{font:12px var(--mono);vertical-align:super;text-decoration:none;color:var(--accent)}
 .article p[id^="ref-"]{scroll-margin-top:94px}p[id^="ref-"]:target{background:var(--surface)}
 .index-meta a{text-decoration:none;text-underline-offset:4px}.index-meta a:hover{text-decoration:underline;color:var(--accent)}
-.cover-comparison{max-width:1020px;padding-top:30px}
-.cover-comparison figure{margin:0 0 20px;max-width:900px}
-.cover-comparison img{display:block;width:100%;height:auto;border:1px solid var(--line)}
-.cover-comparison figcaption{font:14px/1.8 var(--serif);color:var(--muted);margin-top:10px}
-.cover-comparison [hidden]{display:none!important}
-.cover-switch{display:flex;flex-wrap:wrap;gap:0;margin:15px 0 0}
-.cover-switch button{cursor:pointer;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:13px var(--mono);padding:11px 18px;min-height:44px}
-.cover-switch button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.cover-switch button:hover{border-color:var(--accent)}
 @media(max-width:1000px){.reading-layout{gap:35px;grid-template-columns:190px minmax(0,1fr)}.shelf{gap:35px}}
-@media(max-width:800px){#contents summary{margin-bottom:0;border-bottom:0;min-height:34px}#contents[open] summary{margin-bottom:12px}.cover-comparison{padding-top:24px}.cover-switch button{flex:1;padding-inline:8px}.related{grid-template-columns:1fr}.series-count{white-space:nowrap;margin-left:10px}.bar nav{gap:12px}.reading-layout{display:block}}
+@media(max-width:800px){#contents summary{margin-bottom:0;border-bottom:0;min-height:34px}#contents[open] summary{margin-bottom:12px}.related{grid-template-columns:1fr}.series-count{white-space:nowrap;margin-left:10px}.bar nav{gap:12px}.reading-layout{display:block}}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#202422;--ink:#e5dfd2;--muted:#b8bbb0;--line:#464c45;--accent:#ef8868;--surface:#292f2a;--code:#343a34}}
-@media print{.cover-comparison .cover-switch{display:none}.cover-comparison figure[hidden]{display:block!important}.article{color:#000}body{background:#fff}.cover-comparison figure{break-inside:avoid}}
+@media print{.article{color:#000}body{background:#fff}}
 
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}

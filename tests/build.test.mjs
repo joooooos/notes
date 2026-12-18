@@ -44,9 +44,13 @@ test('publishes the five full articles, sources and figures with working local l
     }
     for (const slug of ['cinematic-visual-design', 'after-hours']) {
       const doc = parseHTML(readFileSync(join(out, slug, 'index.html'), 'utf8')).document;
-      assert.equal(doc.querySelectorAll('.cover-comparison img').length, 3);
-      assert.equal(doc.querySelectorAll('.cover-switch button').length, 3);
+      assert.equal(doc.querySelectorAll('img').length, 0, 'Model-made article images must be absent');
+      assert.equal(doc.querySelectorAll('.cover-comparison,.cover-switch').length, 0);
+      const source = readFileSync(join(root, articles.find(a => a.slug === slug).file), 'utf8');
+      assert.doesNotMatch(source, /!\[[^\]]*\]\(/, 'Downloads must not reference removed images');
     }
+    assert(!existsSync(join(out, 'assets/figures')), 'Removed images must not remain in published assets');
+    assert(!existsSync(join(out, 'content/figures')), 'Removed images must not remain in downloads');
     const workflows = parseHTML(readFileSync(join(out, 'dynamic-workflows/index.html'), 'utf8')).document;
     assert(workflows.querySelector('.article-content a[href="../loop-engineering/"]'));
     const afterHours = parseHTML(readFileSync(join(out, 'after-hours/index.html'), 'utf8')).document;
