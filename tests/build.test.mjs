@@ -24,10 +24,20 @@ test('publishes the five full articles in the reading edition with working local
     assert.equal(home.querySelectorAll('#engineering a.row').length, 3);
     assert.equal(home.querySelectorAll('#visual a.row').length, 2);
     assert(home.querySelector('.shelf .bitmap'));
+    assert(home.querySelector('a.studio[href="https://joooooos.github.io/"]'), 'Top bar links back to the personal site');
+    assert(home.querySelector('footer a[href="https://joooooos.github.io/"]'), 'Home footer links back to the personal site');
 
     const commands = parseHTML(readFileSync(join(out, 'commands.html'), 'utf8')).document;
     assert.equal(commands.querySelectorAll('a.cmd').length, 13);
     assert(commands.querySelector('a.cmd[href="loop-engineering.html#s2-3"]'));
+    assert(commands.querySelector('a.studio[href="https://joooooos.github.io/"]'));
+    assert(commands.querySelector('footer a[href="https://joooooos.github.io/"]'));
+
+    const css = readFileSync(join(out, 'assets/paper.css'), 'utf8');
+    assert.doesNotMatch(css, /\.studio[^{}]*\{[^{}]*display\s*:\s*none/u, 'The personal-site link must stay visible on mobile');
+
+    const notFound = parseHTML(readFileSync(join(out, '404.html'), 'utf8')).document;
+    assert(notFound.querySelector('a[href="https://joooooos.github.io/"]'), '404 page links back to the personal site');
 
     const lookup = readFileSync(join(out, 'assets/lookup.js'), 'utf8');
     assert.match(lookup, /^const entries = \[/);
@@ -79,6 +89,8 @@ test('publishes the five full articles in the reading edition with working local
       // TOC remains accessible without JavaScript; print button hidden until JS reveals it.
       assert(doc.querySelector('details.toc nav'));
       assert(doc.querySelector('button.print[hidden]'));
+      assert(doc.querySelector('a.studio[href="https://joooooos.github.io/"]'), `${article.slug}: top bar links back to the personal site`);
+      assert(doc.querySelector('footer a[href="https://joooooos.github.io/"]'), `${article.slug}: footer links back to the personal site`);
       assert.equal(doc.querySelector('meta[property="og:url"]').content, `https://joooooos.github.io/notes/${article.slug}.html`);
       assert.equal(doc.querySelector('link[rel="canonical"]').href, `https://joooooos.github.io/notes/${article.slug}.html`);
       assert(doc.querySelector('meta[name="description"]').content.length > 0);

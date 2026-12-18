@@ -63,7 +63,8 @@ export function homePage(items) {
     const rows = items.map((a, i) => seriesKey(a) === key ? homeRow(a, i) : '').join('');
     return `<section id="${anchor}"><h2>${meta.title}<small>${meta.note}</small></h2>${rows}</section>`;
   }).join('');
-  const content = `<main class="single"><article id="paper"><div class="shelf"><h1><span class="sr">Notes。郭江硕的手记</span>${word}</h1>${jump}</div>${sections}<footer><span>郭江硕 / Forma</span><a href="#top">回到页首 ↑</a></footer></article></main>`;
+  const footerNav = `<span class="footer-nav"><a href="${site.home}">个人网站 ↗</a><a href="#top">回到页首 ↑</a></span>`;
+  const content = `<main class="single"><article id="paper"><div class="shelf"><h1><span class="sr">Notes。郭江硕的手记</span>${word}</h1>${jump}</div>${sections}<footer><span>郭江硕 / Forma</span>${footerNav}</footer></article></main>`;
   return page({
     title: '文章目录',
     description: '郭江硕关于 AI 产品、工程与画面的文章。',
@@ -73,7 +74,8 @@ export function homePage(items) {
 }
 
 export function commandsPage(rows) {
-  const content = `<main class="single"><article id="paper"><div class="folio"><span>工程手记　/　速查</span><span><a href="index.html">全部手记 ↗</a></span></div><h1>命令索引</h1><p>从手记中的命令回到具体章节，查看使用条件和出处。</p>${rows}</article></main>`;
+  const footerNav = `<span class="footer-nav"><a href="${site.home}">个人网站 ↗</a><a href="index.html">全部手记 ↗</a></span>`;
+  const content = `<main class="single"><article id="paper"><div class="folio"><span>工程手记　/　速查</span><span><a href="index.html">全部手记 ↗</a></span></div><h1>命令索引</h1><p>从手记中的命令回到具体章节，查看使用条件和出处。</p>${rows}<footer><span>郭江硕 / Forma</span>${footerNav}</footer></article></main>`;
   return page({
     title: '命令索引',
     description: '从手记中的命令回到具体章节，查看使用条件和出处。',
@@ -86,7 +88,7 @@ export function commandsPage(rows) {
 export function articlePage({article, menu, tocLength, rawBody, articleHead, folio, prevNext}) {
   const anchor = anchorOf(article);
   const nav = `<a class="return" href="index.html#${anchor}">← 全部手记</a><details open class="toc"><summary>本篇目录 <small>${two(tocLength)}</small></summary><nav>${menu}</nav></details><a class="up" href="#top">↑ 回到页首</a>`;
-  const footer = `<footer>${prevNext}<a href="index.html">全部手记 ↗</a></footer>`;
+  const footer = `<footer>${prevNext}<span class="footer-nav"><a href="${site.home}">个人网站 ↗</a><a href="index.html">全部手记 ↗</a></span></footer>`;
   const content = `<main><aside><div class="side">${nav}</div></aside><article id="paper">${folio}${articleHead}${rawBody}${footer}</article></main>`;
   return page({
     title: article.title,
@@ -113,6 +115,7 @@ export function redirectPage(slug) {
 </head>
 <body>
 <p>这篇手记已迁移到 <a href="../${slug}.html">${escape(url)}</a>。</p>
+<p><a href="${site.home}">回到个人网站 ↗</a></p>
 </body>
 </html>
 `;
@@ -134,7 +137,7 @@ export function notFoundPage() {
 <body>
 <main>
 <h1>这一页暂时空着。</h1>
-<p><a href="${home}">回到手记目录 →</a></p>
+<p><a href="${home}">回到手记目录 →</a>　·　<a href="${site.home}">个人网站 ↗</a></p>
 </main>
 </body>
 </html>
