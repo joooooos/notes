@@ -17,6 +17,7 @@ test('manifest rejects duplicate and unsafe slugs and absent source files', () =
   assert.throws(() => validateManifest([{...item, slug:'../bad'}]), /slug/i);
   assert.throws(() => validateManifest([{...item, slug:'assets'}]), /reserved/i);
   assert.throws(() => validateManifest([{...item, slug:'content'}]), /reserved/i);
+  assert.throws(() => validateManifest([{...item, slug:'commands'}]), /reserved/i);
   assert.throws(() => validateManifest([{...item, file:'../outside.md'}]), /file/i);
   assert.throws(() => validateManifest([{...item, file:'content/engineering/missing.md'}], () => false), /missing/i);
 });

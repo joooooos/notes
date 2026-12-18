@@ -2,10 +2,11 @@ import {parseHTML} from 'linkedom';
 import {existsSync} from 'node:fs';
 import {join} from 'node:path';
 
+// The former standalone sites have been retired; point their links at the unified pages.
 const legacyLinks = new Map([
-  ['https://joooooos.github.io/claude-code-notes/', '../rethinking-claude-code/'],
-  ['https://joooooos.github.io/claude-code-loops/', '../loop-engineering/'],
-  ['https://joooooos.github.io/frame-notes/', '../cinematic-visual-design/'],
+  ['https://joooooos.github.io/claude-code-notes/', 'rethinking-claude-code.html'],
+  ['https://joooooos.github.io/claude-code-loops/', 'loop-engineering.html'],
+  ['https://joooooos.github.io/frame-notes/', 'cinematic-visual-design.html'],
 ]);
 
 // Change presentation and navigation only. Code blocks and downloadable sources stay untouched.
@@ -19,7 +20,7 @@ export function renderContent(html, root) {
     if (!match || !existsSync(join(root, 'assets/figures', match[1]))) {
       throw new Error(`Missing or unsupported image: ${source}`);
     }
-    image.setAttribute('src', `../assets/figures/${match[1]}`);
+    image.setAttribute('src', `assets/figures/${match[1]}`);
     image.setAttribute('loading', 'lazy');
     image.setAttribute('decoding', 'async');
   }

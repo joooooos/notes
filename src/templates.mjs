@@ -1,51 +1,142 @@
-import {site, series} from './site.mjs';
+import {site} from './site.mjs';
+import {homeSeries} from './editorial.mjs';
+import {initial, word, glyph} from './type.mjs';
 
-export const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+export const escape = value => String(value)
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;');
 
-export function page({title, description, path='', content, depth=''}) {
+const two = n => String(n).padStart(2, '0');
+const seriesKey = article => article.series === 'code' ? 'code' : 'visual';
+const anchorOf = article => seriesKey(article) === 'code' ? 'engineering' : 'visual';
+const categoryOf = article => homeSeries[seriesKey(article)].title;
+
+const logo = `<a class="brand" href="index.html">${initial}<b>Forma</b><span>/</span>手记</a>`;
+
+const bar = `<header class="top"><div>${logo}<nav><a class="studio" href="${site.home}">工作室 ↗</a><a href="commands.html">命令索引</a><button type="button" hidden class="search"><i></i>搜索 <kbd>⌘ K</kbd></button></nav></div><div class="progress"></div></header>`;
+
+const dialog = `<dialog aria-label="搜索手记"><div class="query"><i></i><input aria-label="搜索词" placeholder="搜索章节、命令或术语" autocomplete="off"><button onclick="this.closest('dialog').close()">关闭</button></div><div class="hits"></div><div class="keys"><kbd>↑</kbd><kbd>↓</kbd> 选择 <kbd>↵</kbd> 打开 <kbd>esc</kbd> 关闭</div></dialog>`;
+
+const scripts = `<script src="assets/lookup.js"></script><script src="assets/search-index.js"></script><script src="assets/paper.js"></script>`;
+
+export function page({title, description, path = '', bodyClass = '', type = 'website', content}) {
   const url = new URL(path, site.base).href;
+  const fullTitle = `${title} · ${site.title}`;
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${escape(description)}">
-<meta name="theme-color" content="#eeeae0">
-<meta property="og:type" content="${path ? 'article' : 'website'}">
-<meta property="og:title" content="${escape(title)} | ${site.title}">
+<meta name="theme-color" content="#fcfcfd">
+<meta property="og:type" content="${type}">
+<meta property="og:title" content="${escape(fullTitle)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="${url}">
-<link rel="icon" href="${depth}assets/favicon.svg" type="image/svg+xml">
-<title>${escape(title)} | ${site.title}</title>
-<script>try{const t=localStorage.getItem('forma-notes-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme:dark)').matches)document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" href="${depth}assets/site.css">
-<script defer src="${depth}assets/site.js"></script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<title>${escape(fullTitle)}</title>
+<link rel="stylesheet" href="assets/paper.css">
 </head>
-<body id="top">
-<a class="skip" href="#main">跳到正文</a>
-<header class="site-header"><div class="bar"><a class="brand" href="${depth}index.html"><span class="brand-mark" aria-hidden="true">●</span> Forma <small>/ 手记</small></a><nav aria-label="站点导航"><a href="${site.home}">工作室 ↗</a><button id="theme" type="button" aria-label="切换深色阅读" aria-pressed="false" hidden>◐</button></nav></div><div class="progress" aria-hidden="true"><i id="progress"></i></div></header>
+<body class="${bodyClass}" id="top">
+<a class="skip" href="#paper">跳到正文</a>
+${bar}
 ${content}
-<footer class="footer"><a href="${depth}index.html">Forma · 手记</a><a href="${site.home}">回到工作室 ↗</a><a href="${site.repository}">GitHub ↗</a></footer>
+${dialog}
+${scripts}
 </body></html>`;
 }
 
-export function homePage(items) {
-  const shelves = Object.entries(series).map(([key, meta], index) => {
-    const entries = items.filter(a => a.series === key);
-    const list = entries.map((a, i) => `<a class="entry" href="${a.slug}/"><span class="entry-no">${String(i+1).padStart(2,'0')}</span><span class="entry-body"><strong>${escape(a.title)}</strong><span>${escape(a.description)}</span><small>约 ${a.minutes} 分钟阅读</small></span><span class="arrow" aria-hidden="true">↗</span></a>`).join('\n');
-    return `<section id="${meta.anchor}"><div class="series-head"><div><span class="eyebrow">${String(index+1).padStart(2,'0')} / ${meta.english}</span><h2>${meta.label}</h2><p>${meta.description}</p></div><span class="series-count">${entries.length} 篇</span></div>${list}</section>`;
-  }).join('\n');
-  return page({title:'手记', description:'郭江硕关于 AI 产品、工程与画面的文章。', content:`<main id="main" class="home"><section class="home-hero"><div class="eyebrow">FORMA / NOTES &nbsp; · &nbsp; 郭江硕</div><h1>手记<span>Notes<span class="dot">.</span></span></h1><p>关于 AI 产品、工程与画面的思考。<br>把值得反复翻阅的经验，留在这里。</p><nav class="index-meta" aria-label="文章系列">${items.length} 篇文章 <span>/</span> <a href="#engineering">工程手记</a><span>·</span><a href="#visual">影像手记</a></nav></section><div class="shelf">${shelves}</div></main>`});
+function homeRow(article, index) {
+  return `<a class="row" href="${article.slug}.html">${glyph(index)}<div><strong>${escape(article.title)}</strong><p><span>编者导读</span>${escape(article.copy.dek)}</p></div><small>${two(article.tocLength)} 节</small><b aria-hidden="true">→</b></a>`;
 }
 
-export function articlePage(article, items, contentHtml) {
-  const meta = series[article.series];
-  const siblings = items.filter(a => a.series===article.series);
-  const index = siblings.indexOf(article);
-  const toc = article.sections.map((s,i) => `<a href="#${s.id}"><span>${String(i+1).padStart(2,'0')}</span>${escape(s.title)}</a>`).join('\n');
-  const adjacent = [[siblings[index-1],'上一篇'],[siblings[index+1],'下一篇']].filter(([a])=>a).map(([a,label])=>`<a href="../${a.slug}/"><small>${label}</small>${escape(a.title)}</a>`).join('');
-  const content = `<main id="main" class="reader"><div class="article-hero"><a class="back" href="../index.html#${meta.anchor}">← ${meta.label}</a><div class="eyebrow">${meta.english} / ${String(index+1).padStart(2,'0')}</div><h1>${escape(article.title)}</h1><p>${escape(article.description)}</p><div class="article-meta">约 ${article.minutes} 分钟阅读 <span>·</span> <a href="../${article.file}" download>下载 Markdown ↓</a></div></div><div class="reading-layout"><details id="contents" open><summary>文章目录 <span>CONTENTS</span></summary><nav aria-label="文章目录">${toc}<a class="to-top" href="#top">↑ 回到顶部</a></nav></details><article class="article"><div class="article-content">${contentHtml}</div><nav class="related" aria-label="同系列文章">${adjacent}</nav></article></div></main>`;
-  return page({title:article.title,description:article.description,path:`${article.slug}/`,content,depth:'../'});
+export function homePage(items) {
+  const count = key => items.filter(a => seriesKey(a) === key).length;
+  const jump = `<nav class="jump" aria-label="跳至分类"><a href="#engineering">工程 <sup>${two(count('code'))}</sup></a><a href="#visual">影像 <sup>${two(count('visual'))}</sup></a></nav>`;
+  const sections = ['code', 'visual'].map(key => {
+    const meta = homeSeries[key];
+    const anchor = key === 'code' ? 'engineering' : 'visual';
+    const rows = items.map((a, i) => seriesKey(a) === key ? homeRow(a, i) : '').join('');
+    return `<section id="${anchor}"><h2>${meta.title}<small>${meta.note}</small></h2>${rows}</section>`;
+  }).join('');
+  const content = `<main class="single"><article id="paper"><div class="shelf"><h1><span class="sr">Notes。郭江硕的手记</span>${word}</h1>${jump}</div>${sections}<footer><span>郭江硕 / Forma</span><a href="#top">回到页首 ↑</a></footer></article></main>`;
+  return page({
+    title: '文章目录',
+    description: '郭江硕关于 AI 产品、工程与画面的文章。',
+    content,
+    bodyClass: 'home',
+  });
+}
+
+export function commandsPage(rows) {
+  const content = `<main class="single"><article id="paper"><div class="folio"><span>工程手记　/　速查</span><span><a href="index.html">全部手记 ↗</a></span></div><h1>命令索引</h1><p>从手记中的命令回到具体章节，查看使用条件和出处。</p>${rows}</article></main>`;
+  return page({
+    title: '命令索引',
+    description: '从手记中的命令回到具体章节，查看使用条件和出处。',
+    path: 'commands.html',
+    bodyClass: 'home',
+    content,
+  });
+}
+
+export function articlePage({article, menu, tocLength, rawBody, articleHead, folio, prevNext}) {
+  const anchor = anchorOf(article);
+  const nav = `<a class="return" href="index.html#${anchor}">← 全部手记</a><details open class="toc"><summary>本篇目录 <small>${two(tocLength)}</small></summary><nav>${menu}</nav></details><a class="up" href="#top">↑ 回到页首</a>`;
+  const footer = `<footer>${prevNext}<a href="index.html">全部手记 ↗</a></footer>`;
+  const content = `<main><aside><div class="side">${nav}</div></aside><article id="paper">${folio}${articleHead}${rawBody}${footer}</article></main>`;
+  return page({
+    title: article.title,
+    description: article.copy.dek,
+    path: `${article.slug}.html`,
+    bodyClass: article.series === 'code' ? 'reader' : 'reader visual',
+    type: 'article',
+    content,
+  });
+}
+
+export {categoryOf, anchorOf, seriesKey, two};
+
+export function redirectPage(slug) {
+  const url = new URL(`${slug}.html`, site.base).href;
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=../${slug}.html">
+<link rel="canonical" href="${url}">
+<title>已迁移 · ${site.title}</title>
+</head>
+<body>
+<p>这篇手记已迁移到 <a href="../${slug}.html">${escape(url)}</a>。</p>
+</body>
+</html>
+`;
+}
+
+export function notFoundPage() {
+  const home = new URL('', site.base).href;
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fcfcfd">
+<title>找不到这篇手记 · ${site.title}</title>
+<link rel="icon" href="${home}assets/favicon.svg" type="image/svg+xml">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fcfcfd;color:#17191f;font:16px/1.7 -apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif;padding:24px}main{max-width:32em}h1{font-size:28px;line-height:1.3;margin:0 0 14px}p{color:#626975;margin:0}a{color:#2754d5;text-underline-offset:4px}</style>
+</head>
+<body>
+<main>
+<h1>这一页暂时空着。</h1>
+<p><a href="${home}">回到手记目录 →</a></p>
+</main>
+</body>
+</html>
+`;
 }

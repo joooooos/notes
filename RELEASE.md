@@ -1,6 +1,6 @@
 # Release verification
 
-Verified on 2026-12-18.
+Verified on 2026-12-19 for the reading edition.
 
 ## Published
 
@@ -9,33 +9,27 @@ Verified on 2026-12-18.
 - Main studio https://joooooos.github.io/
 - Scroll site https://joooooos.github.io/site/
 
-The Notes catalog contains five full articles. Both main-site experiences link to it. The studio has a loading-screen link and a link in the bookshelf view. The scroll site has a navigation link.
+The Notes catalog contains five full articles in the V3 home + single-page reading layout. Both main-site experiences link to it.
 
 ## Evidence
 
-- All four automated test groups pass. Tests compare full rendered article text against parsed Markdown, compare downloadable source bytes, check local links and unique IDs, exercise new-article publishing, exclude unlisted drafts, and reject missing images and reserved slugs.
-- Built all five articles successfully.
-- Chromium checked the catalog and five articles at 320, 390, 800 and 1280 pixels. No page-width overflow was found. TOC links, reference links, cover comparison switches, theme persistence and reading without JavaScript passed.
-- Main-site official build and release check passed, covering 28 required files and 10 HTML entry pages.
-- Main-site Chromium over HTTP confirmed WebGL initialization, 359 scene children, seven navigation zones, manual open/close, tour and bookshelf views, and clickable Notes links. Scroll deep links at three screen widths reached the expected six-viewport depth.
-- All five live article pages and their Markdown sources returned HTTP 200. Downloaded source bytes matched local files.
-- The legacy claude-code-notes, claude-code-loops and frame-notes addresses still returned HTTP 200.
-- Live Chromium confirmed the studio bookshelf entry and the mobile scroll navigation reach the five-article catalog. Article TOC and cover switches work online.
-- Screenshots were retained locally under `/tmp/verify-site/` with `blog-`, `notes-` and `notes-final-` prefixes. They are temporary local evidence and are not required for site operation.
+- `npm test` passes: full rendered text matches parsed Markdown for all five articles; downloadable source bytes match; 189 fixed heading IDs are in place and unique; local links and anchors resolve; the lead block (导读 / 关键词 / 来源说明) is present and is the first child of `.body`; the command index lists 13 commands and the search index contains body text; source articles without images stay image-free; new-article publishing excludes unlisted drafts and rejects missing images.
+- `npm run build` builds all five articles plus `index.html`, `commands.html`, `404.html`, `sitemap.xml`, `.nojekyll`, the search index and the `<slug>/` redirect pages.
+- Playwright (Chromium) checked all seven pages at 1440, 1024, 768, 390, 375 and 320 px: no horizontal overflow and all in-page anchors exist. The search dialog is fixed at 760×680 on desktop and keeps its size after reload; the query and the scroll position are restored; searching a body phrase highlights the matched text in place; `/goal` returns the three expected result URLs; `窗梃` lands on after-hours `#s3-4` and its related-reading link reaches `#s5-3`; eight citation round-trips work; the command index and citations work without JavaScript; A4 PDF output has an A4 MediaBox.
+- The legacy standalone repositories `joooooos/claude-code-notes`, `joooooos/claude-code-loops` and `joooooos/frame-notes` were deleted after confirming their content is already maintained here, and their local directories were removed.
 
 ## Decisions
 
 - Publish Notes as an independent project Pages site. The existing portfolio build deletes its output directory, so independent hosting prevents a portfolio rebuild from removing the blog.
-- Maintain the copied Markdown in this repository as the editorial source after consolidation. Old standalone sites remain available and do not automatically mirror later revisions.
-- Preserve source text and source downloads exactly during initial migration. Presentation-only changes add reference links, internal article links, scrollable tables and native TOC controls.
-- Publish only manifest-listed Markdown. Keep figure assets public-only.
+- Adopt flat URLs (`<slug>.html`) matching the approved reading prototype, and keep `<slug>/` as lightweight meta-refresh redirect pages so old shared links keep working.
+- Fix the prototype bug that dropped the lead block, and retain the lead at the top of the reading body.
+- Keep the 189 editorial heading IDs in `src/editorial.mjs` instead of comments in the Markdown, so source downloads stay byte-identical to the originals.
+- Maintain the copied Markdown in this repository as the editorial source. The former standalone sites were removed and their links are rewritten to in-site pages at build time.
 
 ## Remaining concerns
 
-- The requested Opus 5.5 independent review could not run because the configured model slug was unavailable. Sonnet fallback also failed. A subsequent inherited-model review failed with an API session-busy error. No completed independent model review is claimed. Verification above was performed by the implementing agent and automated tests.
-- Chromium sometimes reports `AbortError: Transition was skipped` during cross-document navigation from the portfolio. The portfolio already enables cross-document transitions. Adding opt-in on Notes removed the message in a controlled comparison and some final runs, but did not eliminate it in every live run. Links and article interactions still completed. This remains a visual-transition diagnostic, and zero page errors across the whole portfolio path is not claimed.
-- GitHub Actions reports a Node.js 20 deprecation warning for the upstream action runtime and automatically runs those actions on Node.js 24. The application build explicitly uses Node.js 22 and the deployment succeeded. Upgrade action major versions after compatibility validation.
-- Original standalone sites remain separate copies. Search engines may index old and new versions until their migration policy is revisited. New Notes pages declare their own canonical URLs.
-- The local HTTP preview server stopped at its background time limit. Published hosting is unaffected.
+- Chromium occasionally reports `AbortError: Transition was skipped` during cross-document navigation; links and interactions complete. This is a visual-transition diagnostic, not a content failure.
+- Original standalone sites are gone; only the in-repo `<slug>/` redirect pages cover former `/notes/<slug>/` URLs. External links directly to the deleted standalone domains are not redirected automatically.
+- GitHub Actions may report a Node.js 20 deprecation warning for upstream action runtimes; the application build explicitly uses Node.js 22.
 
-No claim is made that all browsers, future content, external references or the underlying product behavior are free of defects. The source-byte comparison establishes migration fidelity to the five local drafts. It is not an independent line-by-line audit of every draft against its official external source.
+No claim is made that all browsers, future content, external references or the underlying product behavior are free of defects.

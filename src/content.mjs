@@ -22,7 +22,7 @@ export function validateManifest(items, exists = () => true) {
   const slugs = new Set();
   for (const item of items) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug || '')) throw new Error('Invalid slug');
-    if (['assets', 'content', 'index', '404'].includes(item.slug)) throw new Error('Reserved slug');
+    if (['assets', 'content', 'index', '404', 'commands'].includes(item.slug)) throw new Error('Reserved slug');
     if (slugs.has(item.slug)) throw new Error('Duplicate slug');
     slugs.add(item.slug);
     if (!/^content\/(engineering|visual)\/[a-z0-9-]+\.md$/.test(item.file || '')) throw new Error('Invalid file');
