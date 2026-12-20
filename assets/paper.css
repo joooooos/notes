@@ -146,3 +146,5 @@ body.reader .body .lead .provenance p{font-size:14px;line-height:1.85;margin:6px
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+.tool-mark{font:600 17px var(--mono);font-style:normal;color:var(--a);justify-self:center;align-self:center}
+.row.tool strong:after{content:'工具';font:600 11px var(--mono);letter-spacing:.08em;color:var(--a);border:1px solid currentColor;border-radius:3px;padding:1px 5px;margin-left:10px;vertical-align:3px}

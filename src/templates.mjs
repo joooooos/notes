@@ -50,6 +50,8 @@ ${scripts}
 </body></html>`;
 }
 
+const toolRow = `<a class="row tool" href="cinematic/"><i class="tool-mark" aria-hidden="true">▶</i><div><strong>电影感知识库 · 东方神话史诗</strong><p><span>可翻查的手册</span>把上面两篇手记的方法做成一本能翻、能查的手册：导演法则、五个叙事阶段、四维度参数与示范分镜，附 58 张样片。</p></div><small>交互版</small><b aria-hidden="true">↗</b></a>`;
+
 function homeRow(article, index) {
   return `<a class="row" href="${article.slug}.html">${glyph(index)}<div><strong>${escape(article.title)}</strong><p><span>编者导读</span>${escape(article.copy.dek)}</p></div><small>${two(article.tocLength)} 节</small><b aria-hidden="true">→</b></a>`;
 }
@@ -61,7 +63,8 @@ export function homePage(items) {
     const meta = homeSeries[key];
     const anchor = key === 'code' ? 'engineering' : 'visual';
     const rows = items.map((a, i) => seriesKey(a) === key ? homeRow(a, i) : '').join('');
-    return `<section id="${anchor}"><h2>${meta.title}<small>${meta.note}</small></h2>${rows}</section>`;
+    const tool = key === 'visual' ? toolRow : '';
+    return `<section id="${anchor}"><h2>${meta.title}<small>${meta.note}</small></h2>${rows}${tool}</section>`;
   }).join('');
   const footerNav = `<span class="footer-nav"><a href="${site.home}">个人网站 ↗</a><a href="#top">回到页首 ↑</a></span>`;
   const content = `<main class="single"><article id="paper"><div class="shelf"><h1><span class="sr">Notes。郭江硕的手记</span>${word}</h1>${jump}</div>${sections}<footer><span>郭江硕 / Forma</span>${footerNav}</footer></article></main>`;

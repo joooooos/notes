@@ -20,9 +20,10 @@ test('publishes the five full articles in the reading edition with working local
     assert.match(readFileSync(join(out, 'assets/paper.css'), 'utf8'), /@view-transition\s*\{\s*navigation:\s*auto\s*;?\s*\}/, 'Receiving pages must opt into the main site cross-document transition');
 
     const home = parseHTML(readFileSync(join(out, 'index.html'), 'utf8')).document;
-    assert.equal(home.querySelectorAll('a.row').length, 5);
+    assert.equal(home.querySelectorAll('a.row:not(.tool)').length, 5);
     assert.equal(home.querySelectorAll('#engineering a.row').length, 3);
-    assert.equal(home.querySelectorAll('#visual a.row').length, 2);
+    assert.equal(home.querySelectorAll('#visual a.row:not(.tool)').length, 2);
+    assert(home.querySelector('#visual a.row.tool[href="cinematic/"]'), 'Visual section links to the cinematic knowledge base');
     assert(home.querySelector('.shelf .bitmap'));
     assert(home.querySelector('a.studio[href="https://joooooos.github.io/"]'), 'Top bar links back to the personal site');
     assert(home.querySelector('footer a[href="https://joooooos.github.io/"]'), 'Home footer links back to the personal site');

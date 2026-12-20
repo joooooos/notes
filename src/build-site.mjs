@@ -324,6 +324,7 @@ export function buildSite({root, out, articles}) {
   rmSync(out, {recursive: true, force: true});
   mkdirSync(out, {recursive: true});
   cpSync(join(root, 'assets'), join(out, 'assets'), {recursive: true, filter: file => !file.endsWith('.DS_Store')});
+  if (existsSync(join(root, 'cinematic'))) cpSync(join(root, 'cinematic'), join(out, 'cinematic'), {recursive: true, filter: file => !file.endsWith('.DS_Store')});
 
   for (const [name, html] of pages) writeFileSync(join(out, name), html);
   writeFileSync(join(out, 'index.html'), homePage(items));
